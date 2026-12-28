@@ -3,7 +3,7 @@
 <?php session_start() ?>
 <?php 
 	if(!isset($_SESSION['login_id']))
-	    header('location:login.php');
+	    { header('location:login.php'); exit; }
 	include 'header.php' 
 ?>
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
@@ -37,7 +37,9 @@
       <div class="container-fluid">
          <?php 
           $page = isset($_GET['page']) ? $_GET['page'] : 'home';
-          include $page.'.php';
+          $allowed = ['home','document_list','new_document','edit_document','view_document'];
+          if($_SESSION['login_type']==1) $allowed = array_merge($allowed,['new_user','user_list','edit_user']);
+          include (in_array($page,$allowed) ? $page : 'home').'.php';
           ?>
       </div><!--/. container-fluid -->
     </section>
@@ -107,7 +109,7 @@
   <!-- Main Footer -->
   <footer class="main-footer">
     <div class="float-right d-none d-sm-inline-block">
-      <b>SIPADU</b>
+      <b>Document Sharing</b>
     </div>
   </footer>
 </div>

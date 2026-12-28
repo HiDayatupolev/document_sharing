@@ -1,6 +1,8 @@
 <?php 
 include('db_connect.php');
 session_start();
+if(!isset($_SESSION['login_id'])) exit;
+$_GET['id'] = (int)$_SESSION['login_id'];
 if(isset($_GET['id'])){
 $user = $conn->query("SELECT * FROM users where id =".$_GET['id']);
 foreach($user->fetch_array() as $k =>$v){

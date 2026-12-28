@@ -29,6 +29,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `documents` (
   `id` int(11) NOT NULL,
   `title` varchar(200) NOT NULL,
+  `name` varchar(200) NOT NULL DEFAULT '',
   `description` text NOT NULL,
   `file_json` text NOT NULL,
   `user_id` int(30) NOT NULL,

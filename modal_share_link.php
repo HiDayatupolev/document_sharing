@@ -14,7 +14,7 @@ function url(){
 <div class="container-fluid">
 	<div class="col-lg-12">
 		<div class="d-flex w-100">
-			<blockquote class="bg-gray-dark" id="link"><?php echo url().'/share.php?id='.$_GET['did'] ?></blockquote>
+			<blockquote class="bg-gray-dark" id="link"><?php echo url().'/share.php?id='.preg_replace('/[^a-f0-9]/','',$_GET['did']) ?></blockquote>
 		</div>
 	</div>	
 

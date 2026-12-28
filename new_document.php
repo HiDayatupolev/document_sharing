@@ -144,7 +144,13 @@ $('#manage_document').submit(function(e) {
                     alert_toast('Error saving data: ' + (response.error || 'Unknown error'), "error");
                     end_load();
                 }
-
+            } catch (err) {
+                alert_toast('Respons server tidak valid', 'error');
+                end_load();
+            }
+        }
+    })
+})
 
 $('.remove_file').click(function() {
     _conf("Are you sure to remove this file?", "remove_file", [$(this).attr('data-file')])

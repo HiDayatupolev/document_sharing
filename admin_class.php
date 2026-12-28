@@ -1,6 +1,6 @@
 <?php
 session_start();
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 Class Action {
 	private $db;
 
@@ -9,6 +9,10 @@ Class Action {
    	include 'db_connect.php';
     
     $this->db = $conn;
+    $_POST = array_intersect_key($_POST, array_flip(['id','cpass','firstname','middlename','lastname','contact','address','email','password','type','title','name','description','year','category','fname']));
+    foreach($_POST as $k => $v) $_POST[$k] = $k=='password' ? (string)$v : $conn->real_escape_string((string)$v);
+    if(!empty($_POST['id'])) $_POST['id'] = (int)$_POST['id'];
+    if(isset($_POST['password']) && $_POST['password']==='') unset($_POST['password']);
 	}
 	function __destruct() {
 	    $this->db->close();
@@ -17,6 +21,7 @@ Class Action {
 
 	function login(){
 		extract($_POST);
+			$password = $password ?? '';
 			$qry = $this->db->query("SELECT *,concat(lastname,', ',firstname,' ',middlename) as name FROM users where email = '".$email."' and password = '".md5($password)."' ");
 		if($qry->num_rows > 0){
 			foreach ($qry->fetch_array() as $key => $value) {
@@ -56,8 +61,8 @@ Class Action {
 			return 2;
 			exit;
 		}
-		if($_FILES['img']['tmp_name'] != ''){
-			$fname = strtotime(date('y-m-d H:i')).'_'.$_FILES['img']['name'];
+		if($this->okimg()){
+			$fname = strtotime(date('y-m-d H:i')).'_'.basename($_FILES['img']['name']);
 			$move = move_uploaded_file($_FILES['img']['tmp_name'],'assets/uploads/'. $fname);
 			$data .= ", avatar = '$fname' ";
 
@@ -86,8 +91,8 @@ Class Action {
 				}
 			}
 		}
-		if($_FILES['img']['tmp_name'] != ''){
-			$fname = strtotime(date('y-m-d H:i')).'_'.$_FILES['img']['name'];
+		if($this->okimg()){
+			$fname = strtotime(date('y-m-d H:i')).'_'.basename($_FILES['img']['name']);
 			$move = move_uploaded_file($_FILES['img']['tmp_name'],'assets/uploads/'. $fname);
 			$data .= ", avatar = '$fname' ";
 
@@ -108,7 +113,7 @@ Class Action {
 				if($key != 'password' && !is_numeric($key))
 					$_SESSION['login_'.$key] = $value;
 			}
-			if($_FILES['img']['tmp_name'] != '')
+			if($this->okimg())
 			$_SESSION['login_avatar'] = $fname;
 			return 1;
 		}
@@ -119,50 +124,48 @@ Class Action {
 		if($delete)
 			return 1;
 	}
-	function upload_file(){
-		extract($_FILES['file']);
-		// var_dump($_FILES);
-		if($tmp_name != ''){
-				$fname = strtotime(date('y-m-d H:i')).'_'.$name;
-				$move = move_uploaded_file($tmp_name,'assets/uploads/'. $fname);
-		}
-		if(isset($move) && $move){
-			return json_encode(array("status"=>1,"fname"=>$fname));
-		}
+	function okimg(){
+		return !empty($_FILES['img']['tmp_name']) && preg_match('/\.(jpe?g|png|gif|webp)$/i',$_FILES['img']['name']);
+	}
+	function mine($id){
+		$own = $_SESSION['login_type']==1 ? '' : " and user_id = ".(int)$_SESSION['login_id'];
+		return $this->db->query("SELECT * FROM documents where id = ".(int)$id.$own)->fetch_assoc();
 	}
 	function remove_file(){
-		extract($_POST);
-		if(is_file('assets/uploads/'.$fname))
-			unlink('assets/uploads/'.$fname);
-		return 1;
-	}
-	function delete_file(){
-		extract($_POST);
-		$doc = $this->db->query("SELECT * FROM documents where id= $id")->fetch_array();
-		$delete = $this->db->query("DELETE FROM documents where id = ".$id);
-		if($delete){
-			foreach(json_decode($doc['file_json']) as $k => $v){
-				if(is_file('assets/uploads/'.$v))
-				unlink('assets/uploads/'.$v);
-			}
+		$f = basename($_POST['fname'] ?? '');
+		$own = $_SESSION['login_type']==1 ? '1' : "user_id = ".(int)$_SESSION['login_id'];
+		$r = $this->db->query("SELECT id,file_json FROM documents where $own");
+		while($d = $r->fetch_assoc()){
+			$list = json_decode($d['file_json'],true) ?: [];
+			if(!in_array($f,$list)) continue;
+			$j = $this->db->real_escape_string(json_encode(array_values(array_diff($list,[$f]))));
+			$this->db->query("UPDATE documents set file_json='$j' where id=".$d['id']);
+			if(is_file('assets/uploads/'.$f)) unlink('assets/uploads/'.$f);
 			return 1;
 		}
+	}
+	function delete_file(){
+		$doc = $this->mine($_POST['id'] ?? 0);
+		if(!$doc) return;
+		foreach(json_decode($doc['file_json'],true) ?: [] as $v)
+			if(is_file('assets/uploads/'.$v)) unlink('assets/uploads/'.$v);
+		return $this->db->query("DELETE FROM documents where id = ".$doc['id']) ? 1 : 0;
 	}
 	function save_upload(){
 		extract($_POST);
-		$data = " title ='$title' ";
-		$data .= ", description ='".htmlentities(str_replace("'","&#x2019;",$description))."' ";
-		$data .= ", user_id ='{$_SESSION['login_id']}' ";
-		$data .= ", file_json ='".json_encode($fname)."' ";
-		$data .= ", year ='$year' ";
-		$data .= ", category ='$category' ";
-		if(empty($id)){
-			$save = $this->db->query("INSERT INTO documents set $data ");
-		}else{
-			$save = $this->db->query("UPDATE documents set $data where id = $id");
+		$old = empty($id) ? null : $this->mine($id);
+		if(!empty($id) && !$old) return json_encode(['error'=>'Akses ditolak']);
+		$files = $old ? (json_decode($old['file_json'],true) ?: []) : [];
+		foreach($_FILES['upload']['name'] ?? [] as $i => $n){
+			if(!preg_match('/\.(pdf|docx?)$/i',$n)) continue;
+			$fn = time().'_'.preg_replace('/[^A-Za-z0-9._ ()-]/','_',$n);
+			if(move_uploaded_file($_FILES['upload']['tmp_name'][$i],'assets/uploads/'.$fn)) $files[] = $fn;
 		}
-		if($save){
-			return 1;
-		}
+		$desc = $this->db->real_escape_string(htmlentities(stripcslashes($description ?? '')));
+		$json = $this->db->real_escape_string(json_encode($files));
+		$data = "title='$title', name='$name', description='$desc', file_json='$json', year='$year', category='$category'";
+		$ok = $old ? $this->db->query("UPDATE documents set $data where id=".$old['id'])
+			: $this->db->query("INSERT INTO documents set $data, user_id=".(int)$_SESSION['login_id']);
+		return json_encode($ok ? ['status'=>1] : ['error'=>'Gagal menyimpan']);
 	}
 }

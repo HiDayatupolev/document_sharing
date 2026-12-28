@@ -1,8 +1,8 @@
-<?php include 'db_connect.php' ?>
+<?php session_start(); if(($_SESSION['login_type'] ?? 0)!=1) exit; include 'db_connect.php' ?>
 <?php
 if(isset($_GET['id'])){
 	$type_arr = array('',"Admin","User");
-	$qry = $conn->query("SELECT *,concat(lastname,', ',firstname,' ',middlename) as name FROM users where id = ".$_GET['id'])->fetch_array();
+	$qry = $conn->query("SELECT *,concat(lastname,', ',firstname,' ',middlename) as name FROM users where id = ".(int)$_GET['id'])->fetch_array();
 foreach($qry as $k => $v){
 	$$k = $v;
 }
