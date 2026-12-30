@@ -1,7 +1,7 @@
 # Document Sharing
 Web arsip dan berbagi dokumen (surat masuk dan surat keluar) berbasis PHP dan MySQL.
 
-**Demo statis:** https://document-sharing-demo.vercel.app (data hanya tersimpan di browser, bukan versi PHP).
+**Demo statis:** https://documentsharing.vercel.app (data hanya tersimpan di browser, bukan versi PHP).
 
 # Fitur
 
