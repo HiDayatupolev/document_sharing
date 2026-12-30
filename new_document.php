@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/helpers.php';
 $current_year = date("Y");
 $start_year = 2000;
 $years = range($start_year, $current_year);
@@ -14,17 +15,30 @@ $years = range($start_year, $current_year);
                     <div class="col-md-6 border-right">
                         <div class="form-group">
                             <label for="" class="control-label">Judul</label>
-                            <input type="text" name="title" class="form-control form-control-sm" required value="<?php echo isset($ftitle) ? $ftitle : '' ?>">
+                            <input type="text" name="title" class="form-control form-control-sm" required value="<?php echo e($ftitle ?? '') ?>">
                         </div>
                         <div class="form-group">
                             <label for="" class="control-label">Nama</label>
-                            <input type="text" name="name" class="form-control form-control-sm" required value="<?php echo isset($name) ? $name : '' ?>">
+                            <input type="text" name="name" class="form-control form-control-sm" required value="<?php echo e($name ?? '') ?>">
+                        </div>
+                        <div class="form-group">
+                            <label for="nomor" class="control-label">Nomor Dokumen</label>
+                            <input type="text" name="nomor" id="nomor" maxlength="100" class="form-control form-control-sm" placeholder="Contoh: 001/UND/2026" value="<?php echo e($nomor ?? '') ?>">
+                        </div>
+                        <div class="form-group">
+                            <label for="bidang" class="control-label">Bidang</label>
+                            <select name="bidang" id="bidang" class="custom-select custom-select-sm">
+                                <option value="0">Tanpa bidang</option>
+                                <?php foreach (bidang_list() as $key => $label): ?>
+                                    <option value="<?php echo $key ?>" <?php echo (int)($bidang ?? $_GET['bidang'] ?? 0) === $key ? 'selected' : '' ?>><?php echo e($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label for="" class="control-label">Tahun File</label>
                             <select name="year" id="year" class="custom-select custom-select-sm" required>
                                 <?php foreach ($years as $y): ?>
-                                    <option value="<?php echo $y ?>" <?php echo (isset($year) && $year == $y) ? 'selected' : '' ?>><?php echo $y ?></option>
+                                    <option value="<?php echo $y ?>" <?php echo ($year ?? $current_year) == $y ? 'selected' : '' ?>><?php echo $y ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -39,9 +53,7 @@ $years = range($start_year, $current_year);
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="" class="control-label">Deskripsi</label>
-                            <textarea name="description" id="description" cols="30" rows="10" class="summernote form-control">
-                                <?php echo isset($description) ? html_entity_decode($description) : '' ?>
-                            </textarea>
+                            <textarea name="description" id="description" cols="30" rows="10" class="summernote form-control"><?php echo e(clean_html(html_entity_decode($description ?? ''))) ?></textarea>
                         </div>
                     </div>
                 </div>
@@ -68,20 +80,18 @@ $years = range($start_year, $current_year);
                             <?php
                             $files = (isset($file_json) && !empty($file_json)) ? json_decode($file_json, true) : [];
                             if (is_array($files)):
-                                foreach ($files as $k => $v):
-                                    if (is_file('assets/uploads/' . $v)):
-                                        $_f = file_get_contents('assets/uploads/' . $v);
-                                        $dname = explode('_', $v);
+                                foreach ($files as $v):
+                                    if (is_file(upload_dir() . $v)):
                             ?>
                                         <div class="col-sm-3">
                                             <div class="callout callout-info p-1">
                                                 <span class="img-fluid bg-dark border-rounded px-2 py-2 d-flex justify-content-center align-items-center" style="width: 100px;height: 100px">
                                                     <h3 class="bg-dark"><i class="fa fa-file"></i></h3>
                                                 </span>
-                                                <span class="text-dark"><?php echo $dname[1] ?></span>
-                                                <span class="float-right text-success text-sm">(<b><?php echo (strlen($_f) / 1024) . ' kb' ?></b>)</span>
+                                                <span class="text-dark text-break"><?php echo e(display_name($v)) ?></span>
+                                                <span class="float-right text-success text-sm">(<b><?php echo round(filesize(upload_dir() . $v) / 1024, 2) . ' kb' ?></b>)</span>
                                                 <div class="w-100 d-flex justify-content-end">
-                                                    <span class="text-danger border border-rounded px-2 py-1 remove_file" style="cursor: pointer;" data-file="<?php echo $v ?>">Hapus</span>
+                                                    <span class="text-danger border border-rounded px-2 py-1 remove_file" style="cursor: pointer;" data-file="<?php echo e($v) ?>">Hapus</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -107,7 +117,7 @@ function displayfname(input, _this) {
     $('#f-name').html('')
     if (input.files) {
         Object.keys(input.files).map(function(k) {
-            $('#f-name').append("<span class='badge badge-secondary m-1 fname'>(" + input.files[k].name + ")</span>")
+            $('#f-name').append($("<span class='badge badge-secondary m-1 fname'></span>").text('(' + input.files[k].name + ')'))
         })
         var len = Object.keys(input.files).length
         _this.siblings('label').html("Pilih File (" + len + " File dipilih)")
@@ -118,9 +128,6 @@ $('#manage_document').submit(function(e) {
     e.preventDefault()
     start_load()
     let formData = new FormData($(this)[0]);
-    for (let pair of formData.entries()) {
-        console.log(pair[0] + ': ' + pair[1]);
-    }
     $.ajax({
         url: 'ajax.php?action=save_upload',
         data: formData,
@@ -136,24 +143,28 @@ $('#manage_document').submit(function(e) {
                     response = JSON.parse(resp);
                 }
                 if (response.status === 1) {
-                    alert_toast('Data successfully saved.', "success");
+                    alert_toast('Data berhasil disimpan.', "success");
                     setTimeout(function() {
                         location.replace('index.php?page=document_list')
                     }, 750)
                 } else {
-                    alert_toast('Error saving data: ' + (response.error || 'Unknown error'), "error");
+                    alert_toast($('<div>').text(response.error || 'Gagal menyimpan data.').html(), "error");
                     end_load();
                 }
             } catch (err) {
                 alert_toast('Respons server tidak valid', 'error');
                 end_load();
             }
+        },
+        error: function() {
+            alert_toast('Gagal menghubungi server.', 'error');
+            end_load();
         }
     })
 })
 
 $('.remove_file').click(function() {
-    _conf("Are you sure to remove this file?", "remove_file", [$(this).attr('data-file')])
+    _conf("Hapus file ini?", "remove_file", [$(this).attr('data-file')])
 })
 
 function remove_file(file) {
@@ -164,8 +175,10 @@ function remove_file(file) {
         data: { fname: file },
         success: function(resp) {
             if (resp == 1) {
-                $('.remove_file[data-file="' + file + '"]').closest('.callout').remove()
-                alert_toast("File successfully removed", 'success')
+                $('.remove_file').filter(function() { return $(this).attr('data-file') === file }).closest('.col-sm-3').remove()
+                alert_toast("File berhasil dihapus", 'success')
+            } else {
+                alert_toast("File gagal dihapus", 'error')
             }
             end_load()
         }

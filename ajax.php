@@ -1,57 +1,18 @@
 <?php
 ob_start();
-$action = $_GET['action'];
-include 'admin_class.php';
+require_once __DIR__.'/admin_class.php';
+start_session();
+
+$action = $_GET['action'] ?? '';
+$actions = ['login','logout','save_user','update_user','delete_user','save_upload','remove_file','delete_file'];
+if(!in_array($action, $actions, true)){ http_response_code(404); exit; }
+
+// Selain logout, semua aksi wajib POST
+if($action != 'logout' && $_SERVER['REQUEST_METHOD'] != 'POST'){ http_response_code(405); exit; }
+// Selain login dan logout, wajib sudah login
+if(!in_array($action, ['login','logout']) && empty($_SESSION['login_id'])){ http_response_code(403); exit; }
+// Kelola pengguna hanya untuk admin
+if(in_array($action, ['save_user','delete_user']) && !is_admin()){ http_response_code(403); exit; }
+
 $crud = new Action();
-$me = $_SESSION['login_id'] ?? 0;
-if($action != 'login' && (!$me || $_SERVER['REQUEST_METHOD']!='POST' && $action!='logout')){ http_response_code(403); exit; }
-if(in_array($action,['save_user','delete_user']) && $_SESSION['login_type']!=1){ http_response_code(403); exit; }
-if($action=='update_user'){ $_POST['id'] = $me; unset($_POST['type']); }
-if($action == 'login'){
-	$login = $crud->login();
-	if($login)
-		echo $login;
-}
-if($action == 'logout'){
-	$logout = $crud->logout();
-	if($logout)
-		echo $logout;
-}
-if($action == 'save_user'){
-	$save = $crud->save_user();
-	if($save)
-		echo $save;
-}
-if($action == 'update_user'){
-	$save = $crud->update_user();
-	if($save)
-		echo $save;
-}
-if($action == 'upload_file'){
-	$save = $crud->upload_file();
-	if($save)
-		echo $save;
-	// var_dump($_FILES);
-}
-if($action == 'remove_file'){
-	$delete = $crud->remove_file();
-	if($delete)
-		echo $delete;
-}
-
-if($action == 'save_upload'){
-	$save = $crud->save_upload();
-	if($save)
-		echo $save;
-}
-if($action == 'delete_file'){
-	$delete = $crud->delete_file();
-	if($delete)
-		echo $delete;
-}
-if($action == 'delete_user'){
-	$save = $crud->delete_user();
-	if($save)
-		echo $save;
-}
-
+echo $crud->$action();

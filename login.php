@@ -1,24 +1,12 @@
+<?php
+require_once __DIR__.'/helpers.php';
+start_session();
+if(isset($_SESSION['login_id'])){ header("location:index.php?page=home"); exit; }
+$pageTitle = 'Login';
+?>
 <!DOCTYPE html>
-<html lang="en">
-<?php 
-session_start();
-include('./db_connect.php');
-?>
-<head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-
-  <title>Login | Document Sharing</title>
- 	
-
+<html lang="id">
 <?php include('./header.php'); ?>
-<?php 
-if(isset($_SESSION['login_id']))
-header("location:index.php?page=home");
-
-?>
-
-</head>
 <style>
 	body{
 		width: 100%;
@@ -55,7 +43,7 @@ header("location:index.php?page=home");
   							<label for="password" class="control-label text-dark">Password</label>
   							<input type="password" id="password" name="password" class="form-control form-control-sm">
   						</div>
-  						<center><button class="btn-sm btn-block btn-wave col-md-4 btn-primary">Login</button></center>
+  						<center><button type="submit" class="btn-sm btn-block btn-wave col-md-4 btn-primary">Login</button></center>
   					</form>
   				</div>
   			</div>
@@ -70,7 +58,7 @@ header("location:index.php?page=home");
 <script>
 	$('#login-form').submit(function(e){
 		e.preventDefault()
-		$('#login-form button[type="button"]').attr('disabled',true).html('Logging in...');
+		$('#login-form button[type="submit"]').attr('disabled',true).html('Logging in...');
 		if($(this).find('.alert-danger').length > 0 )
 			$(this).find('.alert-danger').remove();
 		$.ajax({
@@ -79,15 +67,15 @@ header("location:index.php?page=home");
 			data:$(this).serialize(),
 			error:err=>{
 				console.log(err)
-		$('#login-form button[type="button"]').removeAttr('disabled').html('Login');
+		$('#login-form button[type="submit"]').removeAttr('disabled').html('Login');
 
 			},
 			success:function(resp){
 				if(resp == 1){
 					location.href ='index.php?page=home';
 				}else{
-					$('#login-form').prepend('<div class="alert alert-danger">Username or password is incorrect.</div>')
-					$('#login-form button[type="button"]').removeAttr('disabled').html('Login');
+					$('#login-form').prepend('<div class="alert alert-danger">Email atau password salah.</div>')
+					$('#login-form button[type="submit"]').removeAttr('disabled').html('Login');
 				}
 			}
 		})

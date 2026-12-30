@@ -7,7 +7,7 @@
 			</div>
 		</div>
 		<div class="card-body">
-			<table class="table tabe-hover table-bordered" id="list">
+			<table class="table table-hover table-bordered" id="list">
 				<thead>
 					<tr>
 						<th class="text-center">No</th>
@@ -27,10 +27,10 @@
 					?>
 					<tr>
 						<th class="text-center"><?php echo $i++ ?></th>
-						<td><b><?php echo ucwords($row['name']) ?></b></td>
-						<td><b><?php echo $row['contact'] ?></b></td>
-						<td><b><?php echo $type[$row['type']] ?></b></td>
-						<td><b><?php echo $row['email'] ?></b></td>
+						<td><b><?php echo e(ucwords($row['name'])) ?></b></td>
+						<td><b><?php echo e($row['contact']) ?></b></td>
+						<td><b><?php echo $type[$row['type']] ?? 'User' ?></b></td>
+						<td><b><?php echo e($row['email']) ?></b></td>
 						<td class="text-center">
 							<button type="button" class="btn btn-default btn-sm btn-flat border-info wave-effect text-info dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
 		                      Aksi
@@ -39,8 +39,10 @@
 		                      <a class="dropdown-item view_user" href="javascript:void(0)" data-id="<?php echo $row['id'] ?>">Lihat</a>
 		                      <div class="dropdown-divider"></div>
 		                      <a class="dropdown-item" href="./index.php?page=edit_user&id=<?php echo $row['id'] ?>">Edit</a>
+		                      <?php if($row['id'] != $_SESSION['login_id']): ?>
 		                      <div class="dropdown-divider"></div>
 		                      <a class="dropdown-item delete_user" href="javascript:void(0)" data-id="<?php echo $row['id'] ?>">Hapus</a>
+		                      <?php endif; ?>
 		                    </div>
 						</td>
 					</tr>	
@@ -53,11 +55,11 @@
 <script>
 	$(document).ready(function(){
 		$('#list').dataTable()
-	$('.view_user').click(function(){
-		uni_modal("<i class='fa fa-id-card'></i> User Details","view_user.php?id="+$(this).attr('data-id'))
+	$(document).on('click', '.view_user', function(){
+		uni_modal("<i class='fa fa-id-card'></i> Detail Pengguna","view_user.php?id="+$(this).attr('data-id'))
 	})
-	$('.delete_user').click(function(){
-	_conf("Are you sure to delete this user?","delete_user",[$(this).attr('data-id')])
+	$(document).on('click', '.delete_user', function(){
+	_conf("Hapus pengguna ini?","delete_user",[$(this).attr('data-id')])
 	})
 	})
 	function delete_user($id){
@@ -68,11 +70,13 @@
 			data:{id:$id},
 			success:function(resp){
 				if(resp==1){
-					alert_toast("Data successfully deleted",'success')
+					alert_toast("Data berhasil dihapus",'success')
 					setTimeout(function(){
 						location.reload()
 					},1500)
-
+				}else{
+					alert_toast($('<div>').text(resp || 'Data gagal dihapus').html(),'error')
+					end_load()
 				}
 			}
 		})

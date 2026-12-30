@@ -12,27 +12,29 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;bord
 <header><b>Document Sharing</b><span>Demo — data hanya di browser ini</span></header><main id="app"></main>
 <script>
 const KEY='document-sharing-demo',app=document.getElementById('app');
-const seed=[{id:1,title:'Surat Undangan',no:'001/UND/2026',year:2026,cat:'Masuk',desc:'Contoh surat masuk.'},{id:2,title:'Surat Tugas',no:'002/ST/2026',year:2026,cat:'Keluar',desc:'Contoh surat keluar.'}];
-let docs=seed,q='';
+const BIDANG=['-','Bidang 1','Bidang 2','Bidang 3','Bidang 4'];
+const bn=b=>BIDANG[Number(b)||0]||'-';
+const seed=[{id:1,title:'Surat Undangan',no:'001/UND/2026',year:2026,cat:'Masuk',bidang:1,desc:'Contoh surat masuk.'},{id:2,title:'Surat Tugas',no:'002/ST/2026',year:2026,cat:'Keluar',bidang:2,desc:'Contoh surat keluar.'}];
+let docs=seed,q='',bf=0;
 try{docs=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(docs));return true}catch(e){return false}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function list(){
  const n=c=>docs.filter(d=>d.cat===c).length;
  app.innerHTML=`<div class="card">Total: <b>${docs.length}</b> · Masuk: <b>${n('Masuk')}</b> · Keluar: <b>${n('Keluar')}</b></div>
- <div class="card"><button class="pri" onclick="form()">+ Tambah Dokumen</button><input id="s" placeholder="Cari judul atau nomor" value="${esc(q)}">
- <table><thead><tr><th>Judul<th>Nomor<th>Tahun<th>Kategori<th>Aksi</tr></thead><tbody id="rows"></tbody></table></div>`;
- const s=document.getElementById('s');s.oninput=()=>{q=s.value;rows()};rows();
+ <div class="card"><button class="pri" onclick="openForm()">+ Tambah Dokumen</button><input id="s" placeholder="Cari judul atau nomor" value="${esc(q)}"><select id="bf"><option value="0">Semua bidang</option>${BIDANG.slice(1).map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select>
+ <table><thead><tr><th>Judul<th>Nomor<th>Bidang<th>Tahun<th>Kategori<th>Aksi</tr></thead><tbody id="rows"></tbody></table></div>`;
+ const s=document.getElementById('s');s.oninput=()=>{q=s.value;rows()};const b=document.getElementById('bf');b.value=bf;b.onchange=()=>{bf=Number(b.value);rows()};rows();
 }
 function rows(){
- document.getElementById('rows').innerHTML=docs.filter(d=>(d.title+d.no).toLowerCase().includes(q.toLowerCase())).map(d=>`<tr><td>${esc(d.title)}<td>${esc(d.no)}<td>${esc(d.year)}<td>${d.cat}<td><button onclick="view(${d.id})">Lihat</button> <button onclick="form(${d.id})">Edit</button> <button onclick="del(this,${d.id})">Hapus</button>`).join('')||'<tr><td colspan="5">Tidak ada dokumen.';
+ document.getElementById('rows').innerHTML=docs.filter(d=>(!bf||Number(d.bidang)===bf)&&(d.title+d.no).toLowerCase().includes(q.toLowerCase())).map(d=>`<tr><td>${esc(d.title)}<td>${esc(d.no)}<td>${bn(d.bidang)}<td>${esc(d.year)}<td>${d.cat}<td><button onclick="view(${d.id})">Lihat</button> <button onclick="openForm(${d.id})">Edit</button> <button onclick="del(this,${d.id})">Hapus</button>`).join('')||'<tr><td colspan="6">Tidak ada dokumen.';
 }
 function view(id){const d=docs.find(x=>x.id===id);
- app.innerHTML=`<div class="card"><h2>${esc(d.title)}</h2><p>${esc(d.no)} · ${esc(d.year)} · ${d.cat}</p><p>${esc(d.desc)}</p>${d.file?`<p><a href="${d.file}" download="${esc(d.fname)}">Unduh ${esc(d.fname)}</a></p>`:''}<button onclick="list()">Kembali</button></div>`}
+ app.innerHTML=`<div class="card"><h2>${esc(d.title)}</h2><p>${esc(d.no)} · ${bn(d.bidang)} · ${esc(d.year)} · ${d.cat}</p><p>${esc(d.desc)}</p>${d.file?`<p><a href="${d.file}" download="${esc(d.fname)}">Unduh ${esc(d.fname)}</a></p>`:''}<button onclick="list()">Kembali</button></div>`}
 function del(b,id){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Yakin?';return}docs=docs.filter(d=>d.id!==id);save();rows()}
-function form(id){const d=docs.find(x=>x.id===id)||{year:2026,cat:'Masuk'};
- app.innerHTML=`<form class="card">Judul<input name="title" required value="${esc(d.title)}">Nomor Dokumen<input name="no" required value="${esc(d.no)}">Tahun<input name="year" type="number" min="2000" max="2100" value="${esc(d.year)}">Kategori<select name="cat"><option>Masuk</option><option>Keluar</option></select>Deskripsi<textarea name="desc">${esc(d.desc)}</textarea>Lampiran (PDF/DOC, maks 500 KB)<input type="file" id="f" accept=".pdf,.doc,.docx"><p id="msg"></p><button class="pri">Simpan</button> <button type="button" onclick="list()">Batal</button></form>`;
- const F=app.querySelector('form'),msg=document.getElementById('msg');F.cat.value=d.cat;
+function openForm(id){const d=docs.find(x=>x.id===id)||{year:2026,cat:'Masuk'};
+ app.innerHTML=`<form class="card">Judul<input name="title" required value="${esc(d.title)}">Nomor Dokumen<input name="no" required value="${esc(d.no)}">Bidang<select name="bidang">${BIDANG.map((n,i)=>`<option value="${i}">${i?n:'Tanpa bidang'}</option>`).join('')}</select>Tahun<input name="year" type="number" min="2000" max="2100" value="${esc(d.year)}">Kategori<select name="cat"><option>Masuk</option><option>Keluar</option></select>Deskripsi<textarea name="desc">${esc(d.desc)}</textarea>Lampiran (PDF/DOC, maks 500 KB)<input type="file" id="f" accept=".pdf,.doc,.docx"><p id="msg"></p><button class="pri">Simpan</button> <button type="button" onclick="list()">Batal</button></form>`;
+ const F=app.querySelector('form'),msg=document.getElementById('msg');F.cat.value=d.cat;F.bidang.value=Number(d.bidang)||0;
  F.onsubmit=e=>{e.preventDefault();const file=document.getElementById('f').files[0];
   const done=extra=>{const item={...d,...Object.fromEntries(new FormData(F)),...extra,id:d.id||Date.now()};const old=docs;docs=d.id?docs.map(x=>x.id===d.id?item:x):[item,...docs];if(save())list();else{docs=old;msg.textContent='Penyimpanan browser penuh atau diblokir.'}};
   if(!file)return done({});if(file.size>512000){msg.textContent='File melebihi 500 KB.';return}

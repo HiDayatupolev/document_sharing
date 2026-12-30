@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<?php session_start() ?>
-<?php 
+<?php
+	require_once __DIR__.'/helpers.php';
+	start_session();
 	if(!isset($_SESSION['login_id']))
 	    { header('location:login.php'); exit; }
-	include 'header.php' 
 ?>
+<!DOCTYPE html>
+<html lang="id">
+<?php include 'header.php' ?>
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
 <div class="wrapper">
   <?php include 'topbar.php' ?>
@@ -23,7 +24,7 @@
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
-            <h1 class="m-0"><?php echo $title ?></h1>
+            <h1 class="m-0"><?php echo e($title) ?></h1>
           </div><!-- /.col -->
 
         </div><!-- /.row -->
@@ -38,7 +39,7 @@
          <?php 
           $page = isset($_GET['page']) ? $_GET['page'] : 'home';
           $allowed = ['home','document_list','new_document','edit_document','view_document'];
-          if($_SESSION['login_type']==1) $allowed = array_merge($allowed,['new_user','user_list','edit_user']);
+          if(is_admin()) $allowed = array_merge($allowed,['new_user','user_list','edit_user']);
           include (in_array($page,$allowed) ? $page : 'home').'.php';
           ?>
       </div><!--/. container-fluid -->

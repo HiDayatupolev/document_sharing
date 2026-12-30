@@ -1,9 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<?php session_start() ?>
-<?php 
-	include 'header.php' 
+<?php
+	require_once __DIR__.'/helpers.php';
+	start_session();
+	$sharedView = true;
+	$pageTitle = 'Bagikan Dokumen';
 ?>
+<!DOCTYPE html>
+<html lang="id">
+<?php include 'header.php' ?>
 <body class="hold-transition layout-fixed layout-navbar-fixed layout-footer-fixed sidebar-collapse">
 <div class="wrapper">
   <?php include 'topbar.php' ?>

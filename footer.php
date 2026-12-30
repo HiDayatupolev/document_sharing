@@ -1,21 +1,30 @@
-<!-- SweetAlert2 -->
-<script src="assets/plugins/sweetalert2/sweetalert2.min.js"></script>
-<!-- Toastr -->
-<script src="assets/plugins/toastr/toastr.min.js"></script>
-<!-- Select2 -->
-<script src="assets/plugins/select2/js/select2.full.min.js"></script>
-<!-- Summernote -->
-<script src="assets/plugins/summernote/summernote-bs4.min.js"></script>
-<!-- dropzonejs -->
-<script src="assets/plugins/dropzone/min/dropzone.min.js"></script>
-<script src="assets/plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
+<!-- Bootstrap -->
+<script src="bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- Plugin dari CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10.16.9/dist/sweetalert2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@1.13.1/js/jquery.overlayScrollbars.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net@1.10.22/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.10.22/js/dataTables.bootstrap4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-responsive@2.2.6/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-responsive-bs4@2.2.6/js/responsive.bootstrap4.min.js"></script>
+<!-- File lokal -->
+<script src="bs-custom-file-input/bs-custom-file-input.min.js"></script>
+<script src="js/adminlte.js"></script>
 <script>
-	$(document).ready(function(){
-	  $('.select2').select2({
-	    placeholder:"Please select here",
-	    width: "100%"
-	  });
-  })
+	 // Teks tabel dalam bahasa Indonesia
+	 $.extend(true, $.fn.dataTable.defaults, {
+	   language: {
+	     search: 'Cari:',
+	     lengthMenu: 'Tampilkan _MENU_ data',
+	     info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+	     infoEmpty: 'Tidak ada data',
+	     infoFiltered: '(disaring dari _MAX_ data)',
+	     zeroRecords: 'Data tidak ditemukan',
+	     emptyTable: 'Belum ada data',
+	     paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+	   }
+	 })
 	 window.start_load = function(){
 	    $('body').prepend('<div id="preloader2"></div>')
 	  }
@@ -49,8 +58,8 @@
 	      $.ajax({
 	          url:$url,
 	          error:err=>{
-	              console.log()
-	              alert("An error occured")
+	              console.log(err)
+	              alert("Terjadi kesalahan. Coba lagi.")
 	          },
 	          success:function(resp){
 	              if(resp){
@@ -73,11 +82,14 @@
 	      })
 	  }
 	  window._conf = function($msg='',$func='',$params = []){
-	     $('#confirm_modal #confirm').attr('onclick',$func+"("+$params.join(',')+")")
+	     $('#confirm_modal #confirm').removeAttr('onclick').off('click').on('click', function(){
+	       $('#confirm_modal').modal('hide')
+	       window[$func].apply(null, $params)
+	     })
 	     $('#confirm_modal .modal-body').html($msg)
 	     $('#confirm_modal').modal('show')
 	  }
-	   
+
 	   window.alert_toast= function($msg = 'TEST',$bg = 'success' ,$pos=''){
 	   	var Toast = Swal.mixin({
 	      toast: true,
@@ -85,22 +97,6 @@
 	      showConfirmButton: false,
 	      timer: 5000
 	    });
-	    //   $('#alert_toast').removeClass('bg-success')
-	    //   $('#alert_toast').removeClass('bg-danger')
-	    //   $('#alert_toast').removeClass('bg-info')
-	    //   $('#alert_toast').removeClass('bg-warning')
-
-	    // if($bg == 'success')
-	    //   $('#alert_toast').addClass('bg-success')
-	    // if($bg == 'danger')
-	    //   $('#alert_toast').addClass('bg-danger')
-	    // if($bg == 'info')
-	    //   $('#alert_toast').addClass('bg-info')
-	    // if($bg == 'warning')
-	    //   $('#alert_toast').addClass('bg-warning')
-	    // $('#alert_toast .toast-body').html($msg)
-	    // $('#alert_toast').toast({delay:3000}).toast('show');
-	    console.log('TEST')
 	      Toast.fire({
 	        icon: $bg,
 	        title: $msg
@@ -126,34 +122,3 @@ $(function () {
   })
 
 </script>
-<script src="assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-<!-- overlayScrollbars -->
-<script src="assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-<!-- AdminLTE App -->
-<script src="assets/dist/js/adminlte.js"></script>
-
-<!-- PAGE assets/plugins -->
-<!-- jQuery Mapael -->
-<script src="assets/plugins/jquery-mousewheel/jquery.mousewheel.js"></script>
-<script src="assets/plugins/raphael/raphael.min.js"></script>
-<script src="assets/plugins/jquery-mapael/jquery.mapael.min.js"></script>
-<script src="assets/plugins/jquery-mapael/maps/usa_states.min.js"></script>
-<!-- ChartJS -->
-<script src="assets/plugins/chart.js/Chart.min.js"></script>
-
-<!-- AdminLTE for demo purposes -->
-<!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-<!-- DataTables  & Plugins -->
-<script src="assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
-<script src="assets/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
-<script src="assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js"></script>
-<script src="assets/plugins/datatables-buttons/js/dataTables.buttons.min.js"></script>
-<script src="assets/plugins/datatables-buttons/js/buttons.bootstrap4.min.js"></script>
-<script src="assets/plugins/jszip/jszip.min.js"></script>
-<script src="assets/plugins/pdfmake/pdfmake.min.js"></script>
-<script src="assets/plugins/pdfmake/vfs_fonts.js"></script>
-<script src="assets/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
-<script src="assets/plugins/datatables-buttons/js/buttons.print.min.js"></script>
-<script src="assets/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
-

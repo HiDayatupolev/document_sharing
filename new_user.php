@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/helpers.php';
 ?>
 <div class="col-lg-12">
 	<div class="card">
@@ -10,38 +11,37 @@
 						<b class="text-muted">Informasi Pribadi</b>
 						<div class="form-group">
 							<label for="" class="control-label">Nama Wilayah 1</label>
-							<input type="text" name="firstname" class="form-control form-control-sm" required value="<?php echo isset($firstname) ? $firstname : '' ?>">
+							<input type="text" name="firstname" class="form-control form-control-sm" required value="<?php echo e($firstname ?? '') ?>">
 						</div>
 						<div class="form-group">
 							<label for="" class="control-label">Nama Wilayah 2</label>
-							<input type="text" name="middlename" class="form-control form-control-sm"  value="<?php echo isset($middlename) ? $middlename : '' ?>">
+							<input type="text" name="middlename" class="form-control form-control-sm"  value="<?php echo e($middlename ?? '') ?>">
 						</div>
 						<div class="form-group">
 							<label for="" class="control-label">Nama Wilayah 3</label>
-							<input type="text" name="lastname" class="form-control form-control-sm" required value="<?php echo isset($lastname) ? $lastname : '' ?>">
+							<input type="text" name="lastname" class="form-control form-control-sm" required value="<?php echo e($lastname ?? '') ?>">
 						</div>
 						<div class="form-group">
 							<label for="" class="control-label">No. Kontak</label>
-							<input type="text" name="contact" class="form-control form-control-sm" required value="<?php echo isset($contact) ? $contact : '' ?>">
+							<input type="text" name="contact" class="form-control form-control-sm" required value="<?php echo e($contact ?? '') ?>">
 						</div>
 						<div class="form-group">
 							<label class="control-label">Alamat</label>
-							<textarea name="address" id="" cols="30" rows="4" class="form-control" required><?php echo isset($address) ? $address : '' ?></textarea>
+							<textarea name="address" id="" cols="30" rows="4" class="form-control" required><?php echo e($address ?? '') ?></textarea>
 						</div>
 					</div>
 					<div class="col-md-6">
 						<div class="form-group">
 							<label for="" class="control-label">Avatar</label>
 							<div class="custom-file">
-		                      <input type="file" class="custom-file-input" id="customFile" name="img" onchange="displayImg(this,$(this))">
+		                      <input type="file" class="custom-file-input" id="customFile" name="img" accept="image/*" onchange="displayImg(this,$(this))">
 		                      <label class="custom-file-label" for="customFile">Pilih File</label>
 		                    </div>
 						</div>
 						<div class="form-group d-flex justify-content-center">
-							<img src="<?php echo isset($avatar) ? 'assets/uploads/'.$avatar :'' ?>" alt="" id="cimg" class="img-fluid img-thumbnail">
+							<img src="<?php echo !empty($avatar) ? e('assets/uploads/'.$avatar) : '' ?>" alt="" id="cimg" class="img-fluid img-thumbnail">
 						</div>
 						<b class="text-muted">Kredensial Sistem</b>
-						<?php if($_SESSION['login_type'] == 1): ?>
 						<div class="form-group">
 							<label for="" class="control-label">Peran Pengguna</label>
 							<select name="type" id="type" class="custom-select custom-select-sm">
@@ -49,22 +49,19 @@
 								<option value="1" <?php echo isset($type) && $type == 1 ? 'selected' : '' ?>>Admin</option>
 							</select>
 						</div>
-						<?php else: ?>
-							<input type="hidden" name="type" value="3">
-						<?php endif; ?>
 						<div class="form-group">
 							<label class="control-label">Email</label>
-							<input type="email" class="form-control form-control-sm" name="email" required value="<?php echo isset($email) ? $email : '' ?>">
-							<small id="#msg"></small>
+							<input type="email" class="form-control form-control-sm" name="email" required value="<?php echo e($email ?? '') ?>">
+							<small id="msg"></small>
 						</div>
 						<div class="form-group">
 							<label class="control-label">Password</label>
 							<input type="password" class="form-control form-control-sm" name="password" <?php echo isset($id) ? "":'required' ?>>
-							<small><i><?php echo isset($id) ? "Leave this blank if you dont want to change you password":'' ?></i></small>
+							<small><i><?php echo isset($id) ? "Kosongkan jika tidak ingin mengubah password":'' ?></i></small>
 						</div>
 						<div class="form-group">
 							<label class="label control-label">Konfirmasi Password</label>
-							<input type="password" class="form-control form-control-sm" name="cpass" <?php echo isset($id) ? 'required' : '' ?>>
+							<input type="password" class="form-control form-control-sm" name="cpass" <?php echo isset($id) ? '' : 'required' ?>>
 							<small id="pass_match" data-status=''></small>
 						</div>
 					</div>
@@ -92,9 +89,9 @@
 			$('#pass_match').attr('data-status','')
 		}else{
 			if(cpass == pass){
-				$('#pass_match').attr('data-status','1').html('<i class="text-success">Password Matched.</i>')
+				$('#pass_match').attr('data-status','1').html('<i class="text-success">Password cocok.</i>')
 			}else{
-				$('#pass_match').attr('data-status','2').html('<i class="text-danger">Password does not match.</i>')
+				$('#pass_match').attr('data-status','2').html('<i class="text-danger">Password tidak sama.</i>')
 			}
 		}
 	})
@@ -130,13 +127,16 @@
 		    type: 'POST',
 			success:function(resp){
 				if(resp == 1){
-					alert_toast('Data successfully saved.',"success");
+					alert_toast('Data berhasil disimpan.',"success");
 					setTimeout(function(){
 						location.replace('index.php?page=user_list')
 					},750)
 				}else if(resp == 2){
-					$('#msg').html("<div class='alert alert-danger'>Email already exist.</div>");
+					$('#msg').html("<div class='alert alert-danger'>Email sudah dipakai.</div>");
 					$('[name="email"]').addClass("border-danger")
+					end_load()
+				}else{
+					$('#msg').html($("<div class='alert alert-danger'></div>").text(resp || 'Gagal menyimpan data.'));
 					end_load()
 				}
 			}
