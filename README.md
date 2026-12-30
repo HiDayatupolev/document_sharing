@@ -1,10 +1,9 @@
 # Document Sharing
+Web arsip dan berbagi dokumen (surat masuk dan surat keluar) berbasis PHP dan MySQL.
 
-Aplikasi web arsip dan berbagi dokumen (surat masuk dan surat keluar) berbasis PHP dan MySQL.
+**Demo statis:** https://document-sharing-demo.vercel.app (data hanya tersimpan di browser, bukan versi PHP).
 
-**Demo statis:** https://document-sharing-demo.vercel.app (data hanya tersimpan di browser Anda, bukan versi PHP).
-
-## Fitur
+# Fitur
 
 - Login dengan peran Admin dan Pengguna
 - Tambah, ubah, dan hapus dokumen beserta lampiran PDF, DOC, atau DOCX
@@ -13,7 +12,7 @@ Aplikasi web arsip dan berbagi dokumen (surat masuk dan surat keluar) berbasis P
 - Bagikan dokumen lewat link tanpa perlu login
 - Kelola pengguna (khusus Admin)
 
-## Cara menjalankan (XAMPP)
+# Cara menjalankan (XAMPP)
 
 1. Pasang XAMPP (PHP 7.4 atau lebih baru).
 2. Salin seluruh folder proyek ke `htdocs/document_sharing`.
@@ -30,10 +29,3 @@ Jika database Anda memakai pengaturan lain, isi variabel lingkungan `DB_HOST`, `
 ## Mengubah nama bidang
 
 Edit fungsi `bidang_list()` di `helpers.php`. Untuk demo statis, edit `BIDANG` di `index.html`.
-
-## Catatan
-
-- Database dari versi lama diperbarui otomatis (kolom `nomor` dan `bidang` ditambahkan).
-- Folder `assets/uploads` dibuat otomatis. Pastikan server bisa menulis ke folder proyek.
-- Jangan unggah isi `assets/uploads` ke GitHub: berisi dokumen pengguna dan kunci link berbagi.
-- File `.htaccess` di folder upload hanya berlaku di Apache.
